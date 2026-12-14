@@ -63,7 +63,7 @@ function gallery(projects){
   update();
   return section('gallery','cream inner-page',intro('The gallery','Explore the work.','A selection of Dan’s woodworking, from pieces for the table to pieces that are the table.'),bar,count,listing);
 }
-function detail(project,s){
+function detail(project){
   if(!project)return section('work','cream inner-page',intro('The gallery','Piece not found','This piece isn’t on display.'),a('#gallery','Back to the gallery','button'));
   const images=project.media;
   const details=wrap('detail-media');
@@ -78,11 +78,10 @@ function detail(project,s){
   const facts=e('dl',{class:'facts'},[
     ['Materials',project.materials],['Dimensions',project.dimensions],['Availability',project.availability==='Showcase'?'':project.availability]
   ].filter(([,value])=>value).map(([k,v])=>wrap('',e('dt',{text:k}),e('dd',{text:v}))));
-  const email=safeEmail(s.email);
   return section('work','cream inner-page',a('#gallery','Back to the gallery','text-link back-link'),
     wrap('detail-grid',wrap('',details,images.length>1?selectors:null),
       wrap('detail-copy',label(project.category),h(1,project.title),p(project.description,'lede'),facts,
-        email&&project.availability!=='Sold'?a(mail(email,'Inquiry about '+project.title),'Ask about this piece','button'):null)));
+        a('#contact/'+project.id,'Contact the maker','button'))));
 }
 function story(s){
   const sections=[['Background',s.background],['Work history',s.history],['Recent life',s.journey]].filter(([,copy])=>copy.trim());
@@ -94,10 +93,13 @@ function story(s){
     clips.length?section('workshop','collection',wrap('section-heading',label('At the bench'),h(2,'From the workshop')),wrap('card-grid',clips.map(clip=>e('article',{class:'clip'},picture(clip.media),h(3,clip.title),clip.description?p(clip.description):null)))):null
   ];
 }
-function contact(s){
+function contact(s,project){
   const email=safeEmail(s.email);
-  return section('contact','cream inner-page contact-page',intro('Get in touch','Have a piece in mind?','Have a question about a project, or an idea for something of your own?'),
-    email?a(mail(email),'Email Dan','button'):p('Contact details aren’t posted yet.','subtle'));
+  return section('contact','cream inner-page contact-page',
+    project?a('#work/'+project.id,'Back to the piece','text-link back-link'):null,
+    project?intro('Get in touch','Contact the maker','Have a question about “'+project.title+'”?'):
+      intro('Get in touch','Have a piece in mind?','Have a question about a project, or an idea for something of your own?'),
+    email?a(mail(email,project?'Inquiry about '+project.title:undefined),'Email Dan','button'):p('Contact details aren’t posted yet.','subtle'));
 }
 function render({focus=false}={}){
   releaseMedia();
@@ -111,7 +113,7 @@ function render({focus=false}={}){
     wrap('brand-name',e('span',{text:'Stinson'}),e('small',{text:'Woodworks'})));
   const [page,id]=route.split('/');
   const project=projects.find(x=>x.id===id);
-  const output=page==='gallery'?gallery(projects):page==='story'?story(s):page==='contact'?contact(s):page==='work'?detail(project,s):home(projects,s);
+  const output=page==='gallery'?gallery(projects):page==='story'?story(s):page==='contact'?contact(s,project):page==='work'?detail(project):home(projects,s);
   main.replaceChildren(...[output].flat().filter(Boolean));
   const titles={gallery:'Gallery',story:'Dan’s Story',contact:'Contact',work:project?.title??'The Gallery'};
   document.title=titles[page]?titles[page]+' | Stinson Woodworks':'Stinson Woodworks | Handcrafted Woodwork';
